@@ -116,10 +116,10 @@ body.editing #at{cursor:pointer}
 .edinfo{flex:1;margin:0;font-size:14px;line-height:1.3;min-height:2.6em;display:flex;align-items:center}
 .edinfo.err{color:#c4203a;font-weight:500}
 .edsave{flex:none;min-height:40px;background:var(--cherry);color:#fff;border-color:var(--cherry)}
-.edgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.edgrid button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:none;font-size:14px;padding:0 4px;white-space:nowrap}
+.edgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.edgrid button{min-height:42px;border-radius:10px;border:1px solid var(--line);background:none;font-size:13.5px;padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:clip}
 .edgrid button:disabled{opacity:.35}
-@media(min-width:760px){.edgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+@media(min-width:760px){.edgrid{grid-template-columns:repeat(10,minmax(0,1fr))}.edgrid button{font-size:14px}}
 .credit{max-width:1240px;margin:0 auto;padding:0 16px 20px;font-size:13px;color:var(--soft)}
 .credit a{color:inherit}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
@@ -158,7 +158,7 @@ header .ver{color:#fff;opacity:.65;font-size:11px;margin:0;flex:none}
     <h1 id="title">기타프로 파일을 열어 주세요</h1>
     <p class="artist" id="artist"></p>
   </div>
-  <span class="ver">v1.22</span>
+  <span class="ver">v1.23</span>
 </header>
 <div class="tools">
   <select id="track" aria-label="트랙" disabled><option>트랙</option></select>
@@ -200,9 +200,11 @@ header .ver{color:#fff;opacity:.65;font-size:11px;margin:0;flex:none}
       <button id="edNext" type="button" aria-label="뒤 음으로">뒤 ▶</button>
       <button id="edDown" type="button" aria-label="프렛 하나 낮추기">프렛 −</button>
       <button id="edUp" type="button" aria-label="프렛 하나 올리기">프렛 +</button>
+      <button id="edDel" type="button">지우기</button>
+      <button id="edShort" type="button" aria-label="박자를 반으로 짧게">박자 −</button>
+      <button id="edLong" type="button" aria-label="박자를 두 배로 길게">박자 +</button>
       <button id="edStrUp" type="button" aria-label="같은 음을 위 줄로">위 줄 ↑</button>
       <button id="edStrDown" type="button" aria-label="같은 음을 아래 줄로">아래 줄 ↓</button>
-      <button id="edDel" type="button">지우기</button>
       <button id="edUndo" type="button">되돌리기</button>
     </div>
   </div>
@@ -219,7 +221,7 @@ header .ver{color:#fff;opacity:.65;font-size:11px;margin:0;flex:none}
     <button class="ic metro" id="metroBtn" type="button" aria-pressed="false" aria-label="메트로놈" title="메트로놈"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.2 3h5.6l4.2 18H5L9.2 3z"/><path d="M6.4 15.5h11.2"/><path d="M12 15.5L17.5 6"/><circle cx="16.3" cy="8.1" r="1.4" fill="currentColor"/></svg></button>
   </div>
   <div class="more" id="more">
-  <p class="pstat" id="pstat" role="status">v1.22 · 파일을 열면 재생할 수 있어요.</p>
+  <p class="pstat" id="pstat" role="status">v1.23 · 파일을 열면 재생할 수 있어요.</p>
   <div class="mix" id="mix" hidden></div>
   </div>
   <div class="hidden-ctl" hidden>
@@ -248,7 +250,7 @@ header .ver{color:#fff;opacity:.65;font-size:11px;margin:0;flex:none}
 
 <script>
 (function(){
-  var VER = 'v1.22';
+  var VER = 'v1.23';
   window.__ver = VER;
   function bar(t){ var b = document.getElementById('errbar'); if (!b) return; b.textContent = '오류 (' + VER + '): ' + t; b.className = 'errbar on'; }
   window.__bootErr = bar;
@@ -383,7 +385,7 @@ window.__pickImpl = pickFile;
 const on = (ev, fn) => { try { if (ev && typeof ev.on === 'function') { ev.on(fn); return true; } } catch (e) { console.warn(e); } return false; };
 function step(){
   if (failed) return;
-  if (!state.score) { pstat.textContent = 'v1.22 · 파일을 열면 재생할 수 있어요.'; pstat.className = 'pstat'; return; }
+  if (!state.score) { pstat.textContent = 'v1.23 · 파일을 열면 재생할 수 있어요.'; pstat.className = 'pstat'; return; }
   const ready = api.isReadyForPlayback;
   pstat.className = 'pstat';
   pstat.textContent = ready ? '재생 준비 끝. ▶를 눌러 주세요.'
@@ -1015,8 +1017,8 @@ function edLabel(){
   const h = $('edInfo'); h.className = 'edinfo';
   const b = ed.beat, n = ed.note;
   if (!b) h.textContent = 'TAB에서 고칠 음을 눌러 주세요.';
-  else if (!n) h.textContent = (b.voice.bar.index + 1) + '마디 · 쉼표 (음 넣기를 누르면 음이 생겨요)';
-  else { const c = chainOf(n).length; h.textContent = (b.voice.bar.index + 1) + '마디 · ' + strName(staffOf(b), n.string) + ' ' + n.fret + '프렛' + (c > 1 ? ' · 붙임줄로 이어진 음 ' + c + '개 같이' : ''); }
+  else if (!n) h.textContent = (b.voice.bar.index + 1) + '마디 · ' + durName(b) + ' (음 넣기를 누르면 음이 생겨요)';
+  else { const c = chainOf(n).length; h.textContent = (b.voice.bar.index + 1) + '마디 · ' + strName(staffOf(b), n.string) + ' ' + n.fret + '프렛 · ' + durName(b) + (c > 1 ? ' · 붙임줄로 이어진 음 ' + c + '개 같이' : ''); }
   const left = ed.groups.length - ed.saved;
   $('edSave').textContent = ed.groups.length ? (left > 0 ? '저장 (' + ed.groups.length + ')' : '저장됨') : '저장';
   $('edUndo').disabled = !ed.groups.length;
@@ -1025,6 +1027,8 @@ function edLabel(){
   $('edDel').disabled = !b;
   $('edDel').textContent = b && !n ? '음 넣기' : '지우기';
   $('edPrev').disabled = $('edNext').disabled = !b;
+  $('edShort').disabled = !b || b.duration >= 64;
+  $('edLong').disabled = !b || b.duration <= 1;
 }
 function edSelect(beat, note){ ed.beat = beat; ed.note = note || null; edLabel(); drawSel(true); }
 function edChanged(group){
@@ -1086,6 +1090,80 @@ function edDelete(){
     for (const [b, x, i] of back.slice().reverse()) { b.notes.splice(i, 0, x); x.beat = b; b.noteStringLookup.set(x.string, x); reindex(b); }
     edSelect(sel[0], sel[1]);
   } });
+}
+const DN = { 1: '온', 2: '2분', 4: '4분', 8: '8분', 16: '16분', 32: '32분', 64: '64분' };
+const durName = b => (b.dots === 2 ? '겹점' : b.dots === 1 ? '점' : '') + (DN[b.duration] || (b.duration + '분')) + (b.notes.length ? '음표' : '쉼표');
+const tk = (d, dots) => { let t = 3840 / d; if (dots === 1) t *= 1.5; else if (dots === 2) t *= 1.75; return t; };
+function retime(v){
+  let t = 0; const lk = new Map(); v.shortestDuration = -2; v._isEmpty = true; v._isRestOnly = true;
+  v.beats.forEach((x, i) => {
+    x.index = i; x.voice = v; x.displayStart = t; x.playbackStart = t; lk.set(t, x);
+    if (x.duration > v.shortestDuration) v.shortestDuration = x.duration;
+    if (!x.isEmpty) v._isEmpty = false; if (!x.isRest) v._isRestOnly = false;
+    t += x.playbackDuration;
+  });
+  v._beatLookup = lk;
+}
+function voiceSnap(v){
+  const arr = v.beats.slice(), st = arr.map(x => [x, x.duration, x.dots, x.previousBeat, x.nextBeat]);
+  return () => {
+    v.beats = arr.slice();
+    for (const [x, d, dt, pv, nx] of st) { x.duration = d; x.dots = dt; x.previousBeat = pv; x.nextBeat = nx; x.voice = v; }
+    const f = arr[0], l = arr[arr.length - 1];
+    if (f && f.previousBeat) f.previousBeat.nextBeat = f;
+    if (l && l.nextBeat) l.nextBeat.previousBeat = l;
+    retime(v); for (const x of arr) x.updateDurations(); retime(v);
+  };
+}
+/* rests that add up to a number of ticks, longest first (null if it can't be done with plain values) */
+function restsFor(t){
+  const out = [];
+  for (const d of [1, 2, 4, 8, 16, 32, 64]) while (t >= tk(d, 0) - 0.01) { out.push(d); t -= tk(d, 0); }
+  return Math.abs(t) < 0.5 ? out : null;
+}
+function edDur(dir){
+  const b = ed.beat; if (!b) return;
+  const v = b.voice;
+  if (v.beats.some(x => x.graceType !== 0)) return edHint('꾸밈음이 있는 마디는 아직 박자를 바꿀 수 없어요.', true);
+  if (b.hasTuplet) return edHint('셋잇단음 같은 잇단음은 아직 박자를 바꿀 수 없어요.', true);
+  if (Math.abs(b.playbackDuration - tk(b.duration, b.dots)) > 0.5) return edHint('마디 전체 쉼표라 박자를 바꿀 수 없어요.', true);
+  const snap = voiceSnap(v), ops = [], sel = [ed.beat, ed.note];
+  const setDur = (x, d, dots) => { ops.push({ k: 'dur', p: pathOf(x), from: { d: x.duration, dots: x.dots }, to: { d, dots } }); x.duration = d; x.dots = dots; x.updateDurations(); retime(v); };
+  const ins = (after, d, dots) => {
+    const nb = new alphaTab.model.Beat(); nb.duration = d; nb.dots = dots; nb.dynamics = after.dynamics;
+    ops.push({ k: 'ins', p: pathOf(after), d, dots });
+    v.insertBeat(after, nb); retime(v); nb.updateDurations(); retime(v); return nb;
+  };
+  const rm = x => {
+    ops.push({ k: 'rm', p: pathOf(x), n: x.notes.length });
+    const pv = x.previousBeat, nx = x.nextBeat;
+    v.beats.splice(x.index, 1); if (pv) pv.nextBeat = nx; if (nx) nx.previousBeat = pv; retime(v);
+  };
+  let gone = 0;
+  if (dir < 0) {
+    if (b.duration >= 64) return edHint('64분음표보다 짧게는 안 돼요.', true);
+    if (b.notes.some(n => n.isTieOrigin)) return edHint('붙임줄로 뒤 음과 이어진 음은 짧게 할 수 없어요.', true);
+    const d2 = b.duration * 2, dots = b.dots;
+    setDur(b, d2, dots);
+    ins(b, d2, dots);            // the freed half becomes a rest right after
+  } else {
+    if (b.duration <= 1) return edHint('온음표보다 길게는 안 돼요.', true);
+    const extra = tk(b.duration, b.dots);
+    let acc = 0; const take = [];
+    for (let x = b.nextBeat; acc < extra - 0.01; x = x.nextBeat) {
+      if (!x || x.voice !== v) return edHint('이 마디 안에는 더 늘릴 자리가 없어요.', true);
+      if (x.hasTuplet) return edHint('뒤에 잇단음이 있어서 늘릴 수 없어요.', true);
+      if (x.notes.some(n => n.isTieOrigin || n.isTieDestination)) return edHint('뒤 음이 붙임줄로 이어져 있어서 늘릴 수 없어요.', true);
+      take.push(x); acc += x.playbackDuration;
+    }
+    const fill = restsFor(acc - extra);
+    if (!fill) return edHint('뒤 박자와 길이가 딱 맞지 않아 늘릴 수 없어요.', true);
+    setDur(b, b.duration / 2, b.dots);
+    for (const x of take) { gone += x.notes.length; rm(x); }
+    let after = b; for (const d of fill) after = ins(after, d, 0);
+  }
+  edChanged({ ops, label: 'dur', undo(){ snap(); edSelect(sel[0], sel[1]); } });
+  if (gone) edHint('뒤에 있던 음 ' + gone + '개가 지워졌어요. 되돌리기로 살릴 수 있어요.');
 }
 function prevNoteOf(b){ for (let x = b.previousBeat, k = 0; x && k < 400; x = x.previousBeat, k++) if (x.notes.length) return x.notes[0]; return null; }
 function edAdd(){
@@ -1208,6 +1286,8 @@ $('edUp').onclick = () => edFret(1);
 $('edStrUp').onclick = () => edString(1);
 $('edStrDown').onclick = () => edString(-1);
 $('edDel').onclick = () => edDelete();
+$('edShort').onclick = () => edDur(-1);
+$('edLong').onclick = () => edDur(1);
 $('edUndo').onclick = () => edUndo();
 $('edPrev').onclick = () => edMove(-1);
 $('edNext').onclick = () => edMove(1);
@@ -1350,7 +1430,7 @@ function patchGpif(doc, ops, score){
   const ids = el => el ? el.textContent.trim().split(/\s+/).filter(Boolean) : [];
   const store = tag => { const s = one(root, tag + 's'); if (!s) throw new Error(tag + 's 없음'); const m = new Map(); let max = -1; for (const e of kids(s, tag)) { const id = e.getAttribute('id'); m.set(id, e); max = Math.max(max, +id || 0); } return { s, m, next: max + 1 }; };
   const MB = kids(one(root, 'MasterBars'), 'MasterBar');
-  const S = { Bar: store('Bar'), Voice: store('Voice'), Beat: store('Beat'), Note: store('Note') };
+  const S = { Bar: store('Bar'), Voice: store('Voice'), Beat: store('Beat'), Note: store('Note'), Rhythm: store('Rhythm') };
   const LIST = { Bar: 'Voices', Voice: 'Beats', Beat: 'Notes' }, CHILD = { Bar: 'Voice', Voice: 'Beat', Beat: 'Note' };
   const refs = { Bar: new Map(), Voice: new Map(), Beat: new Map(), Note: new Map() };
   const bump = (kind, id, d) => { if (id !== '-1') refs[kind].set(id, (refs[kind].get(id) || 0) + d); };
@@ -1370,6 +1450,11 @@ function patchGpif(doc, ops, score){
   }
   const nth = (arr, n) => { let k = -1; for (let i = 0; i < arr.length; i++) if (arr[i] !== '-1' && ++k === n) return i; return -1; };
   function beatEl(p){
+    const { bel, mb } = voiceAt(p), pos = nth(ids(bel), p.b);
+    if (pos < 0) throw new Error('박을 찾지 못함');
+    return { beat: own('Beat', bel, pos), mb };
+  }
+  function voiceAt(p){
     const mb = MB[p.mb]; if (!mb) throw new Error((p.mb + 1) + '마디 없음');
     const bl = one(mb, 'Bars'), bids = ids(bl);
     let ti = 0, si = 0, slot = -1;
@@ -1381,9 +1466,28 @@ function patchGpif(doc, ops, score){
     if (slot < 0) throw new Error('마디 칸을 찾지 못함');
     const bar = own('Bar', bl, slot), vl = one(bar, 'Voices'), vids = ids(vl);
     if (!vids[p.v] || vids[p.v] === '-1') throw new Error('성부를 찾지 못함');
-    const voice = own('Voice', vl, p.v), bel = one(voice, 'Beats'), pos = nth(ids(bel), p.b);
-    if (pos < 0) throw new Error('박을 찾지 못함');
-    return { beat: own('Beat', bel, pos), mb };
+    const voice = own('Voice', vl, p.v), bel = one(voice, 'Beats');
+    if (!bel) throw new Error('박 목록 없음');
+    return { voice, bel, mb };
+  }
+  const RN = { 1: 'Whole', 2: 'Half', 4: 'Quarter', 8: 'Eighth', 16: '16th', 32: '32nd', 64: '64th' };
+  const dotsOf = r => { const a = one(r, 'AugmentationDot'); return a ? +(a.getAttribute('count') || 0) : 0; };
+  const plainRh = r => !one(r, 'PrimaryTuplet') && !one(r, 'SecondaryTuplet');
+  function rhythmId(d, dots){
+    for (const [id, r] of S.Rhythm.m) { const nv = one(r, 'NoteValue'); if (nv && nv.textContent.trim() === RN[d] && dotsOf(r) === dots && plainRh(r)) return id; }
+    const id = String(S.Rhythm.next++), r = doc.createElement('Rhythm'), nv = doc.createElement('NoteValue');
+    r.setAttribute('id', id); nv.textContent = RN[d]; r.appendChild(nv);
+    if (dots) { const a = doc.createElement('AugmentationDot'); a.setAttribute('count', String(dots)); r.appendChild(a); }
+    S.Rhythm.s.appendChild(r); S.Rhythm.m.set(id, r); return id;
+  }
+  function restEl(id, rid, ref){
+    const b = doc.createElement('Beat'); b.setAttribute('id', id);
+    const add = (tag, text) => { const e = doc.createElement(tag); if (text != null) e.textContent = text; b.appendChild(e); return e; };
+    const dy = ref && one(ref, 'Dynamic');
+    add('Dynamic', dy ? dy.textContent.trim() : 'MF');
+    add('Rhythm').setAttribute('ref', rid);
+    add('TransposedPitchStemOrientation', 'Undefined'); add('ConcertPitchStemOrientation', 'Undefined');
+    return b;
   }
   const prop = (n, name) => { for (const pr of kids(one(n, 'Properties'), 'Property')) if (pr.getAttribute('name') === name) return pr; return null; };
   const val = (n, name, tag) => { const pr = prop(n, name); const e = pr && one(pr, tag); return e ? e.textContent.trim() : null; };
@@ -1430,6 +1534,33 @@ function patchGpif(doc, ops, score){
     n.setAttribute('id', id); return n;
   }
   for (const op of ops) {
+    if (op.k === 'ins' || op.k === 'rm') {
+      const { bel } = voiceAt(op.p), arr = ids(bel), pos = nth(arr, op.p.b);
+      if (pos < 0) throw new Error((op.p.mb + 1) + '마디: 박을 찾지 못함');
+      if (op.k === 'ins') {
+        const id = String(S.Beat.next++), e = restEl(id, rhythmId(op.d, op.dots || 0), S.Beat.m.get(arr[pos]));
+        S.Beat.s.appendChild(e); S.Beat.m.set(id, e); bump('Beat', id, 1);
+        arr.splice(pos + 1, 0, id); bel.textContent = arr.join(' ');
+      } else {
+        const id = arr[pos], e = S.Beat.m.get(id);
+        const nn = e ? ids(one(e, 'Notes')).filter(x => x !== '-1').length : -1;
+        if (nn !== op.n) throw new Error((op.p.mb + 1) + '마디: 지울 박이 예상과 다름');
+        arr.splice(pos, 1); bel.textContent = arr.join(' ');
+        bump('Beat', id, -1);
+        if (!(refs.Beat.get(id) > 0)) {
+          for (const nid of ids(one(e, 'Notes'))) { bump('Note', nid, -1); const ne = S.Note.m.get(nid); if (ne && !(refs.Note.get(nid) > 0)) { ne.parentNode.removeChild(ne); S.Note.m.delete(nid); } }
+          e.parentNode.removeChild(e); S.Beat.m.delete(id);
+        }
+      }
+      continue;
+    }
+    if (op.k === 'dur') {
+      const { beat } = beatEl(op.p), rh = one(beat, 'Rhythm'), r0 = rh && S.Rhythm.m.get(rh.getAttribute('ref'));
+      const nv = r0 && one(r0, 'NoteValue');
+      if (!nv || nv.textContent.trim() !== RN[op.from.d] || dotsOf(r0) !== op.from.dots || !plainRh(r0)) throw new Error((op.p.mb + 1) + '마디: 원본 박자가 예상과 다름');
+      rh.setAttribute('ref', rhythmId(op.to.d, op.to.dots));
+      continue;
+    }
     const { beat, mb } = beatEl(op.p), flats = flatsAt(mb);
     if (op.k === 'add') {
       let nl = one(beat, 'Notes');
@@ -1476,17 +1607,17 @@ async function edBuild(){
   // check: the new file reads back with every note of every track the same as on screen
   const back = alphaTab.importer.ScoreLoader.loadScoreFromBytes(out, api.settings);
   const sc = state.score; let diff = 0;
-  sc.tracks.forEach((t, ti) => t.staves.forEach((st, si) => st.bars.forEach((bar, bi) => bar.voices.forEach((v, vi) => v.beats.forEach((b, k) => {
-    const b2 = back.tracks[ti] && back.tracks[ti].staves[si].bars[bi] && back.tracks[ti].staves[si].bars[bi].voices[vi] && back.tracks[ti].staves[si].bars[bi].voices[vi].beats[k];
-    if (!b2 || b2.notes.length !== b.notes.length) { diff++; return; }
+  sc.tracks.forEach((t, ti) => t.staves.forEach((st, si) => st.bars.forEach((bar, bi) => bar.voices.forEach((v, vi) => { const v2 = back.tracks[ti] && back.tracks[ti].staves[si].bars[bi] && back.tracks[ti].staves[si].bars[bi].voices[vi]; if (v2 && v2.beats.length !== v.beats.length) diff++; v.beats.forEach((b, k) => {
+    const b2 = v2 && v2.beats[k];
+    if (!b2 || b2.notes.length !== b.notes.length || b2.duration !== b.duration || b2.dots !== b.dots) { diff++; return; }
     b.notes.forEach((n, j) => { if (n.string !== b2.notes[j].string || n.fret !== b2.notes[j].fret) diff++; });
-  })))));
+  }); }))));
   if (diff) throw new Error('다시 읽어 보니 ' + diff + '곳이 화면과 달라요');
   if (sc.backingTrack && sc.backingTrack.rawAudioFile && !(back.backingTrack && back.backingTrack.rawAudioFile)) throw new Error('원곡 음원이 빠졌어요');
   return out;
 }
 window.__edBuild = edBuild;
-window.__edt = { edSelect, edFret, edSetFret, edString, edDelete, edAdd, edUndo, edMove, edPick, setEdit, boundsFor, edSave };
+window.__edt = { edDur, edSelect, edFret, edSetFret, edString, edDelete, edAdd, edUndo, edMove, edPick, setEdit, boundsFor, edSave };
 async function edSave(){
   if (ed.busy) return;
   if (!ed.groups.length) return edHint('아직 고친 음이 없어요.');
